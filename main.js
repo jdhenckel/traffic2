@@ -23,7 +23,9 @@ function draw() {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.fillStyle = "red";
-    ctx.fillRect(100, 100, 50, 50);
+    ctx.beginPath();
+    ctx.arc(100, 100, 25, 0, Math.PI * 2);
+    ctx.fill();
 }
 
 let simulationAccumulator = 0;
@@ -51,9 +53,3 @@ function render(time) {
 }
 
 requestAnimationFrame(render);
-
-// import { Simulation } from "./simulation.js";
-
-// let sim = new Simulation();
-
-//sim.start();
