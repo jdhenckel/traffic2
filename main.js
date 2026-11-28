@@ -1,51 +1,43 @@
 /*
 Main script for traffic simulation. Sets up the canvas and starts the simulation loop.
 */
+import { World } from "./world.js";
 
 let canvas = document.getElementById("main-canvas");
 let ctx = canvas.getContext("2d");
 
-function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    console.log(`Canvas resized to ${canvas.width}x${canvas.height}`);
-}
 
-window.addEventListener("resize", resize);
-resize();
+// function resize() {
+//     canvas.width = window.innerWidth;
+//     canvas.height = window.innerHeight;
+//     console.log(`Canvas resized to ${canvas.width}x${canvas.height}`);
+// }
+// window.addEventListener("resize", resize);
+// resize();
 
 
-function updateTraffic() {
-}
 
-function draw() {
-    ctx.fillStyle = "#202020";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.fillStyle = "red";
-    ctx.beginPath();
-    ctx.arc(100, 100, 25, 0, Math.PI * 2);
-    ctx.fill();
-}
-
-let simulationAccumulator = 0;
+let simTime = 0;
 let lastTime = 0;
 let needsRedraw = true;
+let world = World.randomWorld(5, 10, canvas.width, canvas.height);
 
 function render(time) {
 
     let dt = (time - lastTime) / 1000;
     lastTime = time;
 
-    simulationAccumulator += dt;
+    simTime += dt;
 
-    while (simulationAccumulator >= 0.05) {
-        updateTraffic();
-        simulationAccumulator -= 0.05;
+    while (simTime >= 0.05) {
+        world.update(0.05);
+        simTime -= 0.05;
+        needsRedraw = true;
     }
 
     if (needsRedraw) {
-        draw();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        world.draw(ctx);
         needsRedraw = false;
     }
 

@@ -1,6 +1,7 @@
 
 import { Road } from "./road.js";
 import { Car } from "./car.js";
+import { Vec2 } from "./vecmath.js";
 
 export class World {
     constructor() {
@@ -18,33 +19,32 @@ export class World {
 
     update(dt) {
         for (let car of this.cars) {
-            car.update(dt);
+            car.update(dt, this);
         }
     }
 
-    draw(ctx, camera) {
+    draw(ctx) {
         for (let road of this.roads) {
-            road.draw(ctx, camera);
+            road.draw(ctx);
         }
 
         for (let car of this.cars) {
-            car.draw(ctx, camera);
+            car.draw(ctx);
         }
     }
 
-    static randomWorld(numRoads = 5, numCars = 10, width = 800, height = 600) {
+    static randomWorld(numRoads, numCars, width, height) {
         let world = new World();
         let x = width / 5;
-        let y = height / 5;
+        let y = height / (numRoads + 1);
         for (let i = 0; i < numRoads; i++) {
             let a = new Vec2(x, y*(i+1));
-            let b = new Vec2(x*3, y*(i+1));
+            let b = new Vec2(x*4, y*(i+1));
             world.addRoad(i&1?new Road(a, b):new Road(b, a));
         }
         for (let i = 0; i < numCars; i++) {
             let car = new Car();
-            car.x = Math.random() * width;
-            car.y = Math.random() * height;
+            car.set(Vec2.random(width, height),40, Math.random()*Math.PI*2);
             world.addCar(car);
         }
         return world;

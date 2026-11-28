@@ -7,18 +7,15 @@ export class Vec2 {
     // =====================================================
     // Queries
     // =====================================================
-    len2() { return this.x * this.x + this.y * this.y; }
+    len2() { return Math.abs(this.x * this.x + this.y * this.y); }
     len() { return Math.sqrt(this.len2()); }
     dot(v) { return this.x * v.x + this.y * v.y; }
     cross(v) { return this.x * v.y - this.y * v.x; }
     angle() { return Math.atan2(this.y, this.x); }
-    dist2(v) {
-        let dx = this.x - v.x;
-        let dy = this.y - v.y;
-        return dx * dx + dy * dy;
-    }
+    dist2(v) { return this.sub(v).len2(); }
     dist(v) { return Math.sqrt(this.dist2(v)); }
     equals(v) { return this.x === v.x && this.y === v.y; }
+    isNear(v, epsilon = 1e-6) { return this.dist2(v) < epsilon * epsilon; }
     // =====================================================
     // Return New Vector
     // =====================================================
@@ -26,7 +23,7 @@ export class Vec2 {
     add(v) { return new Vec2(this.x + v.x, this.y + v.y); }
     sub(v) { return new Vec2(this.x - v.x, this.y - v.y); }
     prod(k) { return new Vec2(this.x * k, this.y * k); }
-    inv() { return new Vec2(this.x, this.y); }
+    inv() { return new Vec2(-this.x, -this.y); }
     abs() { return new Vec2(Math.abs(this.x), Math.abs(this.y)); }
     normalized() {
         let len = this.len();
@@ -35,7 +32,7 @@ export class Vec2 {
         return new Vec2(this.x / len, this.y / len); 
     }
     perpLeft() { return new Vec2(this.y, this.x); }
-    perpRight() { return new Vec2(this.y, this.x); }
+    perpRight() { return new Vec2(this.y, -this.x); }
     rotate(theta) {
         let c = Math.cos(theta);
         let s = Math.sin(theta);
@@ -63,15 +60,11 @@ export class Vec2 {
         return this;
     }
 
+    // Normalize the vector in place and return the original length
     normalize() {
         let len = this.len();
-
-        if (len > 0) {
-            this.x /= len;
-            this.y /= len;
-        }
-
-        return this;
+        if (len > 0) this.scale(1 / len);
+        return len;
     }
 
     absInPlace() {
@@ -87,14 +80,23 @@ export class Vec2 {
     }
 
     set(x, y) {
-        this.x = x;
-        this.y = y;
-        return this;
-    }
-
-    copy(v) {
-        this.x = v.x;
-        this.y = v.y;
+        // set from another vec, a pair of numbers, single number, or list of two numbers
+        if (y===undefined) {
+            if (x instanceof Vec2) {
+                this.x = x.x;
+                this.y = x.y;
+            } else if (Array.isArray(x)) {
+                assert(x.length >= 2, "Vec2.set: first argument must be an array of length 2");
+                this.x = x[0];
+                this.y = x[1];
+            } else {
+                this.x = x;
+                this.y = 0;
+            }
+        } else {
+            this.x = x;
+            this.y = y;
+        }
         return this;
     }
 
