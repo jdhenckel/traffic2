@@ -44,7 +44,7 @@ export class World {
         }
         for (let i = 0; i < numCars; i++) {
             let car = new Car();
-            car.set(Vec2.random(width, height),40, Math.random()*Math.PI*2);
+            car.set(Vec2.random(width, height),30+2*i, Math.random()*Math.PI*2);
             world.addCar(car);
         }
         return world;

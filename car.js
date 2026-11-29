@@ -1,11 +1,11 @@
-import { Vec2 } from "./vecmath.js";
+import { Vec2, clamp, smallAngle } from "./vecmath.js";
 
 export class Car {
     constructor() {
         this.pos = new Vec2();
         this.speed = 0;
         this.angle = 0;
-        this.turnRate = 1.5;
+        this.turnRadius = 20;
     }
 
     set(pos, speed, angle) {
@@ -16,37 +16,43 @@ export class Car {
             this.angle = angle;
     }
 
-    aimToward(pos, dt) {
-        let desiredAngle = pos.sub(this.pos).angle();
-        let angleDiff = desiredAngle - this.angle;
-        // Normalize angleDiff to the range [-PI, PI]
-        angleDiff = (angleDiff + Math.PI) % (2 * Math.PI) - Math.PI;
-        this.angle += dt * Math.max(-this.turnRate, Math.min(this.turnRate, angleDiff));
-    }
 
-    update(dt,world) {
-        // find the nearest road and steer towards it
-        let pointOnRoad = null;
-        let nearestDist2 = Infinity;
-        for (let road of world.roads) {
+    // adjust the angle of the car so that it will follow the nearest road.
+    followTheNearestRoad(dt,roadList) {
+        let found = false;
+        for (let road of roadList) {
             let roadVec = road.end.sub(road.start);
             let roadLen2 = roadVec.len2();
             // Calculate the distance from the car to the road
             let carVec = this.pos.sub(road.start);
             let proj = carVec.dot(roadVec) / roadLen2;
-            proj = Math.max(0, Math.min(1, proj));
-            let closest = road.start.add(roadVec.scale(proj));
-            let dist2 = this.pos.sub(closest).len2();
-            if (dist2 < nearestDist2) {
-                nearestDist2 = dist2;
-                pointOnRoad = closest;       
-            }
+            if (proj > 1) continue;  // Driven off the end of the road
+            let closest = road.start.add(roadVec.scale(clamp(proj)));
+            let dist = this.pos.sub(closest).len();
+            if (!found || dist < found[0])
+                found = [dist, closest, roadVec];
         }
-        this.aimToward(pointOnRoad, dt);
-        // Update car position based on speed and time
-        this.pos.incr(Vec2.fromPolar(this.speed * dt, this.angle));
+        let diff = 0;
+        let turnRate = dt * this.speed/this.turnRadius;
+        if (found && found[0] > this.turnRadius)  // far away, drive toward closest point
+            diff = smallAngle(found[1].sub(this.pos).angle() - this.angle);
+        else if (found) {                 // near, drive along the road
+            diff = smallAngle(found[2].angle() - this.angle);
+            if (Math.abs(diff) < turnRate && found[0] < this.turnRadius*.5)     
+                // Strafe the car onto the center of the road
+                this.vel.incr(found[1].sub(this.pos).scale(.1/dt));
+        }
+        this.angle += clamp(diff,-turnRate,turnRate);
     }
 
+    // Simulation step
+    update(dt,world) {
+        this.vel = Vec2.fromPolar(this.speed, this.angle)
+        this.followTheNearestRoad(dt, world.roads);
+        this.pos.incr(this.vel.mult(dt));
+    }
+
+    // Graphics update
     draw(ctx) {
         // draw a rectangle that is 5x10 pixels, centered at the car's position, rotated by the car's angle
         ctx.save();

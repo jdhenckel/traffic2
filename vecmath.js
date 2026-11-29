@@ -22,7 +22,8 @@ export class Vec2 {
     clone() { return new Vec2(this.x, this.y); }
     add(v) { return new Vec2(this.x + v.x, this.y + v.y); }
     sub(v) { return new Vec2(this.x - v.x, this.y - v.y); }
-    prod(k) { return new Vec2(this.x * k, this.y * k); }
+    prod(v) { return new Vec2(this.x * v.x, this.y * v.y); }
+    mult(k) { return new Vec2(this.x * k, this.y * k); }
     inv() { return new Vec2(-this.x, -this.y); }
     abs() { return new Vec2(Math.abs(this.x), Math.abs(this.y)); }
     normalized() {
@@ -112,4 +113,15 @@ export class Vec2 {
     static randomUnit() { return Vec2.fromPolar(1, Math.random() * 2 * Math.PI); }
     static random(maxx, maxy) { return new Vec2(Math.random() * maxx, Math.random() * maxy); }
     static lerp(a, b, t) { return new Vec2(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t); }
+}
+
+// Other math functions
+
+export function clamp(a, b=0, c=1) {
+    return Math.max(b, Math.min(c, a));
+}
+
+export function smallAngle(a) {
+    // Normalize to the range [-PI, PI]
+    return (a + Math.PI) % (2 * Math.PI) - Math.PI;
 }
