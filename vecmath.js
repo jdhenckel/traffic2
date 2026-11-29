@@ -125,3 +125,17 @@ export function smallAngle(a) {
     // Normalize to the range [-PI, PI]
     return (a + Math.PI) % (2 * Math.PI) - Math.PI;
 }
+
+export function randomColor() {
+    let channels = [0, 0, 0];
+
+    let maxIndex = Math.floor(Math.random() * 3);
+    let minIndex = (maxIndex + 1 + Math.floor(Math.random() * 2)) % 3;
+    let midIndex = 3 - maxIndex - minIndex;
+
+    channels[maxIndex] = 255;
+    channels[minIndex] = 0;
+    channels[midIndex] = Math.floor(Math.random() * 256);
+
+    return `rgb(${channels[0]}, ${channels[1]}, ${channels[2]})`;
+}

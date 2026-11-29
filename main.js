@@ -20,7 +20,8 @@ let ctx = canvas.getContext("2d");
 let simTime = 0;
 let lastTime = 0;
 let needsRedraw = true;
-let world = World.randomWorld(5, 10, canvas.width, canvas.height);
+let world = World.randomWorld(5, 30, canvas.width, canvas.height);
+let simStep = 1/60;
 
 function render(time) {
 
@@ -29,9 +30,9 @@ function render(time) {
 
     simTime += dt;
 
-    while (simTime >= 0.05) {
-        world.update(0.05);
-        simTime -= 0.05;
+    while (simTime >= simStep) {
+        world.update(simStep);
+        simTime -= simStep;
         needsRedraw = true;
     }
 

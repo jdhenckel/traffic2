@@ -1,4 +1,4 @@
-import { Vec2, clamp, smallAngle } from "./vecmath.js";
+import { Vec2, clamp, randomColor, smallAngle } from "./vecmath.js";
 
 export class Car {
     constructor() {
@@ -6,6 +6,7 @@ export class Car {
         this.speed = 0;
         this.angle = 0;
         this.turnRadius = 20;
+        this.color = randomColor();
     }
 
     set(pos, speed, angle) {
@@ -58,7 +59,7 @@ export class Car {
         ctx.save();
         ctx.translate(this.pos.x, this.pos.y);
         ctx.rotate(this.angle);
-        ctx.fillStyle = "red";
+        ctx.fillStyle = this.color;
         ctx.fillRect(-10, -5, 20, 10);
         ctx.restore();
     }
