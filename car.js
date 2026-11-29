@@ -39,7 +39,7 @@ export class Car {
             diff = smallAngle(found[1].sub(this.pos).angle() - this.angle);
         else if (found) {                 // near, drive along the road
             diff = smallAngle(found[2].angle() - this.angle);
-            if (Math.abs(diff) < turnRate && found[0] < this.turnRadius*.5)     
+            if (Math.abs(diff) < turnRate && found[0] < this.turnRadius)     
                 // Strafe the car onto the center of the road
                 this.vel.incr(found[1].sub(this.pos).scale(.1/dt));
         }
