@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xbox Controller Test</title>
+
+    <style>
+        body {
+            font-family: monospace;
+            background: #333;
+            color: #3f3;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        #status {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        pre {
+            background: #222;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+    </style>
+
+    <script type="module">
+
+
+
+
+        let statusEl;
+        let outputEl;
+
+        window.addEventListener("DOMContentLoaded", () =>
+        {
+            statusEl = document.getElementById("status");
+            outputEl = document.getElementById("output");
+
+            requestAnimationFrame(update);
+        });
+
+        let buttonNames =
+        [
+            "A",
+            "B",
+            "X",
+            "Y",
+            "LB",
+            "RB",
+            "LT",
+            "RT",
+            "Back",
+            "Start",
+            "LS",
+            "RS",
+            "DPad Up",
+            "DPad Down",
+            "DPad Left",
+            "DPad Right",
+            "Xbox"
+        ];
+
+        function update()
+        {
+            let gamepads = navigator.getGamepads();
+            let pad = null;
+
+            for (let gp of gamepads)
+            {
+                if (gp)
+                {
+                    pad = gp;
+                    break;
+                }
+            }
+
+            if (!pad)
+            {
+                statusEl.textContent =
+                    "No controller detected (press a button on the controller)";
+            }
+            else
+            {
+                statusEl.textContent =
+                    `Connected: ${pad.id}`;
+
+                let text = "";
+
+                text += `Index: ${pad.index}\n`;
+                text += `Timestamp: ${pad.timestamp}\n\n`;
+
+                text += "=== ANALOG STICKS ===\n";
+
+                text += `Left X : ${pad.axes[0].toFixed(3).padStart(6)} ${axisBar(pad.axes[0])}\n`;
+                text += `Left Y : ${pad.axes[1].toFixed(3).padStart(6)} ${axisBar(pad.axes[1])}\n`;
+                text += `Right X: ${pad.axes[2].toFixed(3).padStart(6)} ${axisBar(pad.axes[2])}\n`;
+                text += `Right Y: ${pad.axes[3].toFixed(3).padStart(6)} ${axisBar(pad.axes[3])}\n\n`;
+
+                text += "=== TRIGGERS ===\n";
+
+                text += `LT: ${pad.buttons[6].value.toFixed(3)} ${triggerBar(pad.buttons[6].value)}\n`;
+                text += `RT: ${pad.buttons[7].value.toFixed(3)} ${triggerBar(pad.buttons[7].value)}\n\n`;
+
+                text += "=== BUTTONS ===\n";
+
+                for (let i = 0; i < pad.buttons.length; i++)
+                {
+                    let button = pad.buttons[i];
+
+                    let name =
+                        i < buttonNames.length
+                        ? buttonNames[i]
+                        : `Button ${i}`;
+
+                    text +=
+                        `${i.toString().padStart(2)} ${name.padEnd(10)} `
+                        + `pressed=${button.pressed.toString().padEnd(5)} `
+                        + `value=${button.value.toFixed(3)}\n`;
+                }
+
+                outputEl.textContent = text;
+            }
+
+            requestAnimationFrame(update);
+        }
+
+
+        function axisBar(value)
+        {
+            let width = 20;
+            let center = Math.floor(width / 2);
+
+            let chars = Array(width + 1).fill(" ");
+            chars[center] = "|";
+
+            let pos = Math.round(center + value * center);
+
+            if (pos >= 0 && pos < chars.length)
+            {
+                chars[pos] = "●";
+            }
+
+            return `[${chars.join("")}]`;
+        }
+
+        function triggerBar(value)
+        {
+            let width = 20;
+            let filled = Math.round(value * width);
+
+            return `[${"#".repeat(filled)}${"-".repeat(width - filled)}]`;
+        }
+
+    </script>
+</head>
+<body>
+
+    <h1>Xbox Controller Test</h1>
+
+    <div id="status">
+        Waiting for controller...
+    </div>
+
+    <pre id="output"></pre>
+
+</body>
+</html>

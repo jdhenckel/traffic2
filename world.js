@@ -43,7 +43,7 @@ export class World {
             world.addRoad(i&1?new Road(a, b):new Road(b, a));
         }
         world.addRoad(new Road(new Vec2(x*3.645, y*1.5), new Vec2(x*3.5, height-y)));
-        world.addRoad(new Road(new Vec2(x, height-y/2), new Vec2(x*2, y*2)));
+        world.addRoad(new Road(new Vec2(x*1.3, height-y/12), new Vec2(x*2, y*2)));
         for (let i = 0; i < numCars; i++) {
             let car = new Car();
             car.set(Vec2.random(width, height),80+2*i, Math.random()*Math.PI*2);

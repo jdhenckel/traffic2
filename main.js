@@ -20,7 +20,7 @@ let ctx = canvas.getContext("2d");
 let simTime = 0;
 let lastTime = 0;
 let needsRedraw = true;
-let world = World.randomWorld(5, 30, canvas.width, canvas.height);
+let world = World.randomWorld(5, 30, 500, 500);
 let simStep = 1/60;
 
 function render(time) {

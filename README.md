@@ -11,16 +11,79 @@ i think i need a world that contains all the roads, cars, and houses.
 
 ## Classes
 
-**Camera**
-**World**
-**Road**
-**Intersection**
-**Car**
-**Driver**
-**House**
-**Maths** - vectors etc
-**Utils** - such as fileio, 
-**Grid** - 2d spatial hash
-**Device** - to handle input from various sources
+* **Camera**
+* **World**
+* **Road**
+* **Intersection**
+* **Car**
+* **Driver**
+* **House**
+* **Maths** - vectors etc
+* **Utils** - such as fileio, 
+* **Grid** - 2d spatial hash
+* **Device** - to handle input from various sources, mouse, xbox, etc
+
+## USER INTERFACE
+
+Main buttons
+* Hamburger
+* view mode
+* edit mode
+* file dialog ; settings
+* play ; pause
+
+View mode
+* Pinch; wheel to zoom
+* pinch; drag to Pan
+* tap to select
+* shift drag (one finger) to multi select
+* show statistics
+
+Edit mode
+* same zoom-pan-select actions
+* show editor
+* edit mode - car, road, house
+
+Car Editor
+* Speed; direction; location
+* appearance
+* driver name
+* size; weight; turn radius
+* reliability; durability
+* current damage
+
+Drivers attributes 
+* Name
+* can see others (percent) 
+* is visible
+* can collide 
+* follows roads 
+* obeys speed limits, low; high
+* speed 
+* steering - fixed; auto; random
+* field of view; distance view
+* avoid collisions
+* polite or aggressive
+* Lane wandering
+* distractability
+ 
 
 
+Complex driver 
+* Toggle multiple names
+* frequency; duration
+
+Standard drivers 
+* Good; bad; typical
+* random
+* locked in
+ 
+
+Settings
+* Day; night
+
+House editor
+* Produces driver's
+* going to house
+* frequency
+ 
