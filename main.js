@@ -38,7 +38,7 @@ function render(time) {
 
     if (needsRedraw) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.strokeStyle = "green";
+        ctx.strokeStyle = "yellow";
         ctx.lineWidth = 4;
         ctx.strokeRect(0, 0, canvas.width, canvas.height);
         world.draw(ctx);

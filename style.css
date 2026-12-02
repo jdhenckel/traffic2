@@ -5,3 +5,7 @@ html, body {
     background: black;
     overflow: hidden;
 }
+
+canvas {
+    touch-action: none;
+}
