@@ -7,13 +7,13 @@ let canvas = document.getElementById("main-canvas");
 let ctx = canvas.getContext("2d");
 
 
-// function resize() {
-//     canvas.width = window.innerWidth;
-//     canvas.height = window.innerHeight;
-//     console.log(`Canvas resized to ${canvas.width}x${canvas.height}`);
-// }
-// window.addEventListener("resize", resize);
-// resize();
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    console.log(`Canvas resized to ${canvas.width}x${canvas.height}`);
+}
+window.addEventListener("resize", resize);
+resize();
 
 
 
@@ -38,6 +38,9 @@ function render(time) {
 
     if (needsRedraw) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = "green";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(0, 0, canvas.width, canvas.height);
         world.draw(ctx);
         needsRedraw = false;
     }
