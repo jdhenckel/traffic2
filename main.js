@@ -2,20 +2,12 @@
 Main script for traffic simulation. Sets up the canvas and starts the simulation loop.
 */
 import { World } from "./world.js";
+import { Viewport } from "./viewport.js"
 
-let canvas = document.getElementById("main-canvas");
-let ctx = canvas.getContext("2d");
+let viewport = new Viewport("main-canvas");
 
-
-function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    console.log(`Canvas resized to ${canvas.width}x${canvas.height}`);
-}
-window.addEventListener("resize", resize);
-resize();
-
-
+viewport.enableAutoResize();
+viewport.enableZoomPan();
 
 let simTime = 0;
 let lastTime = 0;
