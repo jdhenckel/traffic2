@@ -29,11 +29,11 @@ function render(time) {
     }
 
     if (needsRedraw) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.strokeStyle = "yellow";
-        ctx.lineWidth = 4;
-        ctx.strokeRect(0, 0, canvas.width, canvas.height);
-        world.draw(ctx);
+        viewport.clear();
+        viewport.drawBorder("yellow");
+        viewport.pushTransform();
+        world.draw(viewport.ctx);
+        viewport.popTransform();
         needsRedraw = false;
     }
 

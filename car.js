@@ -50,7 +50,7 @@ export class Car {
     update(dt,world) {
         this.vel = Vec2.fromPolar(this.speed, this.angle)
         this.followTheNearestRoad(dt, world.roads);
-        this.pos.incr(this.vel.mult(dt));
+        this.pos.incr(this.vel.prod(dt));
     }
 
     // Graphics update
