@@ -22,9 +22,9 @@ export class Viewport {
             console.log("* begin wheel");
             e.preventDefault();
             let screen = new Vec2(e.clientX, e.clientY);
-            let world = this.origin.add(screen.prod(1 / this.scale));
+            let world = this.origin.add(screen.div(this.scale));
             this.scale *= e.deltaY<0?zoomRate:1/zoomRate;
-            this.origin = world.sub(screen.prod(1 / this.scale));
+            this.origin = world.sub(screen.div(this.scale));
         }, { passive: false });
     }
 
@@ -43,7 +43,7 @@ export class Viewport {
             if (!dragging) return;
             console.log("* begin mousemove");
             let curr = new Vec2(e.clientX, e.clientY);
-            this.origin.decr(curr.sub(last).prod(1 / this.scale));
+            this.origin.decr(curr.sub(last).div(this.scale));
             console.log('DRAG',this.origin,curr,last,this.scale);
             last = curr;
         });
@@ -132,13 +132,31 @@ export class Viewport {
         let lastFinger = null;
         let pinchDistance = null;
 
+        function updateGestureState() {
+            if (touches.size == 0) {
+                lastFinger = null;
+                pinchDistance = null;
+            } else if (touches.size == 1) {
+                lastFinger = p1;
+                pinchDistance = null;
+            } else {
+                let it = touches.values();
+                let p1 = it.next().value;
+                let p2 = it.next().value;
+                lastFinger = p1.midpoint(p2);
+                pinchDistance = p2.sub(p1).len();
+            }
+        }
         canvas.addEventListener("touchstart", e => {
+            console.log("* begin touchstart", touches.size);
             e.preventDefault();
             for (let t of e.changedTouches)
                 touches.set(t.identifier, new Vec2(t.clientX, t.clientY));
+            updateGestureState();
         }, { passive: false });
 
         canvas.addEventListener("touchmove", e => {
+            console.log("touchmove",touches.size);
             e.preventDefault();
 
             for (let t of e.changedTouches)
@@ -154,48 +172,35 @@ export class Viewport {
             } else {
                 let p1 = pts[0];
                 let p2 = pts[1];
-                center = p1.add(p2).prod(0.5);
+                center = p1.midpoint(p2);
 
                 let distance = p2.sub(p1).len();
 
                 if (pinchDistance) {
-                    let world = this.origin.add(center.prod(1 / this.scale));
+                    let world = this.origin.add(center.div(this.scale));
                     this.scale *= distance / pinchDistance;
-                    this.origin = world.sub(center.prod(1 / this.scale));
+                    this.origin = world.sub(center.div(this.scale));
                 }
 
                 pinchDistance = distance;
             }
 
             if (lastFinger)
-                this.origin.decr(center.sub(lastFinger).prod(1 / this.scale));
+                this.origin.decr(center.sub(lastFinger).div(this.scale));
 
             lastFinger = center;
 
         }, { passive: false });
-
         canvas.addEventListener("touchend", e => {
+            console.log("* begin touchend", touches.size);
             e.preventDefault();
-
             for (let t of e.changedTouches)
                 touches.delete(t.identifier);
-
-            let pts = [...touches.values()];
-
-            if (pts.length === 0) {
-                lastFinger = null;
-                pinchDistance = null;
-            } else if (pts.length === 1) {
-                lastFinger = pts[0];
-                pinchDistance = null;
-            } else {
-                lastFinger = pts[0].add(pts[1]).prod(0.5);
-                pinchDistance = pts[1].sub(pts[0]).len();
-            }
-
+            updateGestureState();
         }, { passive: false });
 
         canvas.addEventListener("touchcancel", e => {
+            console.log("touchcancel",touches.size);
             e.preventDefault();
             touches.clear();
             lastFinger = null;

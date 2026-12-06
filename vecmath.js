@@ -22,11 +22,17 @@ export class Vec2 {
     clone() { return new Vec2(this.x, this.y); }
     add(v) { return new Vec2(this.x + v.x, this.y + v.y); }
     sub(v) { return new Vec2(this.x - v.x, this.y - v.y); }
-    prod(v) { 
+    mult(v) {
         if (v instanceof Vec2)
             return new Vec2(this.x * v.x, this.y * v.y); 
         return new Vec2(this.x * v, this.y * v);
     }
+    div(v) {
+        if (v instanceof Vec2)
+            return new Vec2(this.x / v.x, this.y / v.y); 
+        return new Vec2(this.x / v, this.y / v);
+    }
+    midpoint(v) { return this.add(v).mult(0.5); }
     inv() { return new Vec2(-this.x, -this.y); }
     abs() { return new Vec2(Math.abs(this.x), Math.abs(this.y)); }
     normalized() {
