@@ -8,4 +8,33 @@ html, body {
 
 canvas {
     touch-action: none;
+    flex: 1 1 auto;
+}
+
+.compact {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+
+}
+
+.compact > div {
+    flex: 1 1 auto;
+    border: 2px solid red;
+    border-radius: 40px;
+    margin: 5px;
+    text-align: center;
+    font-size: 40px;
+    max-height: 35px;
+    min-height: 35px;
+    padding-bottom: 23px;
+}
+
+#outer {
+    max-height: 100vh;
+    display: flex;
+}
+
+#outer > div {
+    flex: 1 1 auto;
 }

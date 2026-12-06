@@ -10,6 +10,39 @@ export class Viewport {
         this.scale = 1;
     }
 
+    
+    setMargin(dx) {
+        this.margin = dx;
+        this.resize();
+    }
+
+    resize() {
+        this.canvas.width = window.innerWidth - this.margin;
+        this.canvas.height = window.innerHeight;
+        console.log(`Canvas resized to ${this.canvas.width}x${this.canvas.height}`);
+    }
+
+    clear() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+
+    drawBorder(color = "yellow") {
+        this.ctx.strokeStyle = color;
+        this.ctx.lineWidth = 4;
+        this.ctx.strokeRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+
+    pushTransform() {
+        this.ctx.save();
+        this.ctx.scale(this.scale, this.scale);
+        this.ctx.translate(-this.origin.x, -this.origin.y);
+        //console.log('TRANSFORM',this.origin,this.scale);
+    }
+
+    popTransform() {
+        this.ctx.restore();
+    }
+
     enableAutoResize() {
         window.addEventListener("resize", () => this.resize());
         this.resize();
@@ -219,38 +252,4 @@ export class Viewport {
         this.enableTouchZoomPan(this.canvas);
     }
 
-    setMargin(dx) {
-        this.margin = dx;
-        this.resize();
-    }
-
-    resize() {
-        let w = window.innerWidth;
-        let h = window.innerHeight;
-        if (w < h) h -= this.margin; else w -= this.margin;
-        this.canvas.width = w;
-        this.canvas.height = h;
-        console.log(`Canvas resized to ${this.canvas.width}x${this.canvas.height}`);
-    }
-
-    clear() {
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    }
-
-    drawBorder(color = "yellow") {
-        this.ctx.strokeStyle = color;
-        this.ctx.lineWidth = 4;
-        this.ctx.strokeRect(0, 0, this.canvas.width, this.canvas.height);
-    }
-
-    pushTransform() {
-        this.ctx.save();
-        this.ctx.scale(this.scale, this.scale);
-        this.ctx.translate(-this.origin.x, -this.origin.y);
-        //console.log('TRANSFORM',this.origin,this.scale);
-    }
-
-    popTransform() {
-        this.ctx.restore();
-    }
 }

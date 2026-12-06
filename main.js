@@ -3,10 +3,12 @@ Main script for traffic simulation. Sets up the canvas and starts the simulation
 */
 import { World } from "./world.js";
 import { Viewport } from "./viewport.js"
+import { Menu } from "./menu.js"
 
 let viewport = new Viewport("main-canvas");
 
 viewport.enableAutoResize();
+viewport.setMargin(200);
 viewport.enableZoomPan(navigator.maxTouchPoints < 2);
 
 let simTime = 0;
@@ -14,6 +16,9 @@ let lastTime = 0;
 let needsRedraw = true;
 let world = World.randomWorld(5, 30, 500, 500);
 let simStep = 1/60;
+let menu = new Menu();
+
+menu.draw();
 
 function render(time) {
 
