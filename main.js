@@ -7,7 +7,7 @@ import { Viewport } from "./viewport.js"
 let viewport = new Viewport("main-canvas");
 
 viewport.enableAutoResize();
-viewport.enableZoomPan();
+viewport.enableZoomPan(navigator.maxTouchPoints < 2);
 
 let simTime = 0;
 let lastTime = 0;
