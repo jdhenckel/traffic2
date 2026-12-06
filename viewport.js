@@ -129,66 +129,80 @@ export class Viewport {
 
     enableTouchZoomPan(canvas) {
         let touches = new Map();
-        let pinchCenter = null;
+        let lastFinger = null;
         let pinchDistance = null;
 
         canvas.addEventListener("touchstart", e => {
-            console.log("* begin touchstart", touches.size);
             e.preventDefault();
             for (let t of e.changedTouches)
                 touches.set(t.identifier, new Vec2(t.clientX, t.clientY));
         }, { passive: false });
 
         canvas.addEventListener("touchmove", e => {
-            console.log("* begin touchmove", touches.size);
             e.preventDefault();
+
             for (let t of e.changedTouches)
                 touches.set(t.identifier, new Vec2(t.clientX, t.clientY));
+
             let pts = [...touches.values()];
             if (pts.length === 0) return;
+
+            let center;
             if (pts.length === 1) {
-                let center = pts[0];
-                if (pinchCenter)
-                    this.origin.decr(center.sub(pinchCenter).prod(1 / this.scale));
-                pinchCenter = center;
+                center = pts[0];
                 pinchDistance = null;
-                return;
+            } else {
+                let p1 = pts[0];
+                let p2 = pts[1];
+                center = p1.add(p2).prod(0.5);
+
+                let distance = p2.sub(p1).len();
+
+                if (pinchDistance) {
+                    let world = this.origin.add(center.prod(1 / this.scale));
+                    this.scale *= distance / pinchDistance;
+                    this.origin = world.sub(center.prod(1 / this.scale));
+                }
+
+                pinchDistance = distance;
             }
 
-            let p1 = pts[0];
-            let p2 = pts[1];
-            let center = p1.add(p2).prod(0.5);
-            let distance = p2.sub(p1).len();
-            if (pinchCenter && pinchDistance) {
-                this.origin.decr(center.sub(pinchCenter).prod(1 / this.scale));
+            if (lastFinger)
+                this.origin.decr(center.sub(lastFinger).prod(1 / this.scale));
 
-                let world = this.origin.add(center.prod(1 / this.scale));
-                this.scale *= distance / pinchDistance;
-                this.origin = world.sub(center.prod(1 / this.scale));
-            }
-            pinchCenter = center;
-            pinchDistance = distance;
+            lastFinger = center;
+
         }, { passive: false });
 
         canvas.addEventListener("touchend", e => {
-            console.log("* begin touchend", touches.size);
             e.preventDefault();
+
             for (let t of e.changedTouches)
                 touches.delete(t.identifier);
-            if (touches.size === 0) {
-                pinchCenter = null;
+
+            let pts = [...touches.values()];
+
+            if (pts.length === 0) {
+                lastFinger = null;
                 pinchDistance = null;
+            } else if (pts.length === 1) {
+                lastFinger = pts[0];
+                pinchDistance = null;
+            } else {
+                lastFinger = pts[0].add(pts[1]).prod(0.5);
+                pinchDistance = pts[1].sub(pts[0]).len();
             }
+
         }, { passive: false });
 
         canvas.addEventListener("touchcancel", e => {
-            console.log("* begin touchcancel", touches.size);
             e.preventDefault();
             touches.clear();
-            pinchCenter = null;
+            lastFinger = null;
             pinchDistance = null;
         }, { passive: false });
     }
+
 
     enableZoomPan(sim=0) {
         if (sim)
