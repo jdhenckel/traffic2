@@ -9,11 +9,11 @@ export class Menu {
     render() {
         return `
         <div class="compact">
-            <div>${this.hamburger()}</div>
-            <div>👁</div>
-            <div>✎</div>
-            <div>⚙</div>
-            <div>${this.playPause()}</div>
+            <button>${this.hamburger()}</button>
+            <button>👁️</button>
+            <button>🖋️</button>
+            <button>⚙️</button>
+            <button>${this.playPause()}</button>
         </div>
         `;
     }
