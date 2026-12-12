@@ -36,7 +36,6 @@ export class Viewport {
         this.ctx.save();
         this.ctx.scale(this.scale, this.scale);
         this.ctx.translate(-this.origin.x, -this.origin.y);
-        //console.log('TRANSFORM',this.origin,this.scale);
     }
 
     popTransform() {
@@ -52,7 +51,6 @@ export class Viewport {
     enableMouseZoom(canvas) {
         let zoomRate = 1.1;
         canvas.addEventListener("wheel", e => {
-            console.log("* begin wheel");
             e.preventDefault();
             let screen = new Vec2(e.clientX, e.clientY);
             let world = this.origin.add(screen.div(this.scale));
@@ -74,7 +72,6 @@ export class Viewport {
 
         window.addEventListener("mousemove", e => {
             if (!dragging) return;
-            console.log("* begin mousemove");
             let curr = new Vec2(e.clientX, e.clientY);
             this.origin.decr(curr.sub(last).div(this.scale));
             console.log('DRAG',this.origin,curr,last,this.scale);
@@ -138,47 +135,51 @@ export class Viewport {
 
         window.addEventListener("mousemove", e => {
             if (touches.length <= frozen) return;
-
             let touch = touches[touches.length - 1];
             touch.x = e.clientX;
             touch.y = e.clientY;
-
             dispatch("touchmove", [touch]);
         });
 
+        /* This is how it works,
+            mouse down = add a new touch point
+            mouse up = release all touches
+            SHIFT mup = freeze all touches
+            CTRL mup = release only most recent touch
+            SHIFT-CTRL mup = release the least recent touch
+        */
         window.addEventListener("mouseup", e => {
             if (!touches.length) return;
 
-            if (e.shiftKey) {
-                frozen = touches.length;
-                return;
+            if (e.shiftKey && e.ctrlKey) {
+                let t = touches.shift();
+                dispatch("touchend", [t]);
             }
-
-            dispatch("touchcancel", [...touches]);
-            touches = [];
-            frozen = 0;
+            else if (e.ctrlKey) {
+                let t = touches.pop();
+                dispatch("touchend", [t]);
+            }
+            else if (!e.shiftKey) {
+                dispatch("touchcancel", [...touches]);
+                touches = [];
+            }
+            frozen = touches.length;
         });
     }
 
     enableTouchZoomPan(canvas) {
         let touches = new Map();
-        let lastFinger = null;
+        let anchor = null;
         let pinchDistance = null;
 
         function updateGestureState() {
-            if (touches.size == 0) {
-                lastFinger = null;
-                pinchDistance = null;
-            } else if (touches.size == 1) {
-                lastFinger = p1;
-                pinchDistance = null;
-            } else {
-                let it = touches.values();
-                let p1 = it.next().value;
-                let p2 = it.next().value;
-                lastFinger = p1.midpoint(p2);
-                pinchDistance = p2.sub(p1).len();
-            }
+            anchor = null;
+            pinchDistance = null;
+            let points = [...touches.values()];
+            if (points.length > 0)
+                anchor = points[0];
+            if (points.length > 1)
+                pinchDistance = points[0].sub(points[1]).len();
         }
         canvas.addEventListener("touchstart", e => {
             console.log("* begin touchstart", touches.size);
@@ -189,40 +190,26 @@ export class Viewport {
         }, { passive: false });
 
         canvas.addEventListener("touchmove", e => {
-            console.log("touchmove",touches.size);
             e.preventDefault();
-
             for (let t of e.changedTouches)
                 touches.set(t.identifier, new Vec2(t.clientX, t.clientY));
-
-            let pts = [...touches.values()];
-            if (pts.length === 0) return;
-
-            let center;
-            if (pts.length === 1) {
-                center = pts[0];
+            let points = [...touches.values()];
+            if (points.length === 1)
                 pinchDistance = null;
-            } else {
-                let p1 = pts[0];
-                let p2 = pts[1];
-                center = p1.midpoint(p2);
-
-                let distance = p2.sub(p1).len();
-
+            if (points.length > 1) {                // This handles the ZOOM
+                let distance = points[0].sub(points[1]).len();
                 if (pinchDistance) {
-                    let world = this.origin.add(center.div(this.scale));
+                    let world = this.origin.add(points[0].div(this.scale));
                     this.scale *= distance / pinchDistance;
-                    this.origin = world.sub(center.div(this.scale));
+                    this.origin = world.sub(points[0].div(this.scale));
                 }
-
                 pinchDistance = distance;
             }
-
-            if (lastFinger)
-                this.origin.decr(center.sub(lastFinger).div(this.scale));
-
-            lastFinger = center;
-
+            if (points.length) {            // This handles PAN
+                if (anchor)
+                    this.origin.decr(points[0].sub(anchor).div(this.scale));
+                anchor = points[0];
+            }
         }, { passive: false });
         canvas.addEventListener("touchend", e => {
             console.log("* begin touchend", touches.size);
@@ -236,7 +223,7 @@ export class Viewport {
             console.log("touchcancel",touches.size);
             e.preventDefault();
             touches.clear();
-            lastFinger = null;
+            anchor = null;
             pinchDistance = null;
         }, { passive: false });
     }
