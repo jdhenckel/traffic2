@@ -1,9 +1,11 @@
 
 import { Vec2 } from "./vecmath.js";
+import { tag } from "./tag.js"
 
 export class Menu {
     constructor(id = "menu", dx=0) {
         this.menuDiv = document.getElementById(id);
+        this.tag = tag();
     }
 
     render() {
@@ -14,6 +16,7 @@ export class Menu {
             <button>🖋️</button>
             <button>⚙️</button>
             <button>${this.playPause()}</button>
+            <div class="tag">${this.tag}</div>
         </div>
         `;
     }
