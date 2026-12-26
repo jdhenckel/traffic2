@@ -95,14 +95,10 @@ export class Viewport {
             return new Touch({
                 identifier: t.id,
                 target: canvas,
-                clientX: t.x,
-                clientY: t.y,
-                pageX: t.x,
-                pageY: t.y,
-                screenX: t.x,
-                screenY: t.y,
-                radiusX: 20,
-                radiusY: 20,
+                clientX: t.x, clientY: t.y,
+                pageX: t.x, pageY: t.y,
+                screenX: t.x, screenY: t.y,
+                radiusX: 20, radiusY: 20,
                 rotationAngle: 0,
                 force: 1
             });
@@ -123,12 +119,7 @@ export class Viewport {
         }
 
         canvas.addEventListener("mousedown", e => {
-            let touch = {
-                id: nextId++,
-                x: e.clientX,
-                y: e.clientY
-            };
-
+            let touch = { id: nextId++, x: e.clientX, y: e.clientY };
             touches.push(touch);
             dispatch("touchstart", [touch]);
         });
@@ -230,11 +221,8 @@ export class Viewport {
 
 
     enableZoomPan(sim=0) {
-        if (sim)
-            this.enableSimulatedTouch(this.canvas);
-        else 
-            this.enableMousePan(this.canvas);
-        
+        if (sim) this.enableSimulatedTouch(this.canvas);
+        else     this.enableMousePan(this.canvas);
         this.enableMouseZoom(this.canvas);
         this.enableTouchZoomPan(this.canvas);
     }
